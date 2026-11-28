@@ -2,6 +2,13 @@ let currentTargetElement = null;
 let hoverTimer = null;
 let animationFrameId = null;
 const hoverDuration = 2300; //in milliseconds // set back to 2300 after prototyping
+const imuWebSocketUrl = 'ws://192.168.4.1:81';
+const imuYawRangeDegrees = 45;
+let imuSocket = null;
+let imuConnected = false;
+let imuLastMessageAt = 0;
+let imuNeutralYaw = null;
+let smoothedImuYaw = 0;
 
 // handles mapping of names and values fo each question
 const bikeNames = ['Raleigh GP', 'Trek Domane', 'X-LAB RS7', 'Canyon Aeroad', 'Van-Rysel CFR', 'Marinoni Piuma', 'Pinarello Dogma', 'Specialized SL7', 'Argon18 Krypton', 'Opus Vivace F1', 'Cervelo R5'];
@@ -65,8 +72,11 @@ document.addEventListener('DOMContentLoaded', () => {
         updateCursorPosition(600);
     }
 
-    //PROTOTYPING calls updateCursorPosition(xPos) with browsers mouseX position. will be commented when the IMU is implemented
+    connectToImu(isIDPage);
+
     document.addEventListener('mousemove', (event) => {
+        if (imuConnected && Date.now() - imuLastMessageAt < 1000) return;
+
         updateCursorPosition(event.clientX);
 
         if (isIDPage) {
@@ -76,7 +86,63 @@ document.addEventListener('DOMContentLoaded', () => {
 
 });
 
-// here this functions needs to be called by the data updates from the imu passing from the websocket. the xPos parameter here will be the data from the imu used to control the pointer.
+function connectToImu(isIDPage) {
+    const socket = new WebSocket(imuWebSocketUrl);
+    imuSocket = socket;
+
+    socket.addEventListener('open', () => {
+        if (imuSocket !== socket) return;
+        imuConnected = true;
+        console.info('Connected to ESP32 IMU');
+    });
+
+    socket.addEventListener('message', (event) => {
+        if (imuSocket !== socket) return;
+
+        const yawDegrees = Number(event.data);
+        if (!Number.isFinite(yawDegrees)) return;
+        imuLastMessageAt = Date.now();
+
+        if (imuNeutralYaw === null) {
+            imuNeutralYaw = yawDegrees;
+            smoothedImuYaw = 0;
+        }
+
+        let relativeYaw = ((yawDegrees - imuNeutralYaw + 540) % 360) - 180;
+        relativeYaw = -relativeYaw; //flips the orientation
+        console.log(relativeYaw)
+        if (Math.abs(relativeYaw) < 0.6) relativeYaw = 0;
+        smoothedImuYaw += (relativeYaw - smoothedImuYaw) * 0.2;
+
+        const normalizedYaw = Math.max(
+            -imuYawRangeDegrees,
+            Math.min(imuYawRangeDegrees, smoothedImuYaw)
+        );
+        const xPos = window.innerWidth * (0.5 + normalizedYaw / (2 * imuYawRangeDegrees));
+
+        updateCursorPosition(xPos);
+        console.log(xPos);
+        if (isIDPage) {
+            handleBikeCursorMove(xPos);
+        }
+    });
+
+    socket.addEventListener('close', () => {
+        if (imuSocket !== socket) return;
+        imuSocket = null;
+        imuConnected = false;
+        imuLastMessageAt = 0;
+        imuNeutralYaw = null;
+        if (isIDPage) cancelBikeDwell();
+        console.warn('ESP32 IMU disconnected; mouse control is available');
+        setTimeout(() => connectToImu(isIDPage), 1500);
+    });
+
+    socket.addEventListener('error', () => {
+        console.error('Could not connect to the ESP32 IMU WebSocket');
+    });
+}
+
 function updateCursorPosition(xPos) {
 
     //index page cursor logic
@@ -276,6 +342,24 @@ function handleBikeCursorMove(x) {
 
         dwellFrame = requestAnimationFrame(tick);
     }, idleDelay);
+}
+
+function cancelBikeDwell() {
+    if (idleTimer !== null) {
+        clearTimeout(idleTimer);
+        idleTimer = null;
+    }
+
+    if (dwellFrame !== null) {
+        cancelAnimationFrame(dwellFrame);
+        dwellFrame = null;
+    }
+
+    dwellStartedAt = null;
+    lastX = null;
+
+    const progressBar = bikeQuestions[questionIndex]?.querySelector('.progressBar');
+    if (progressBar) progressBar.style.width = '0%';
 }
 
 function saveBikeAnswer(question) {
