@@ -27,8 +27,8 @@
 /* spot light overlays for the 3 pages */
 .spotLight {
     position: fixed;
-    width: 5300px;
-    height: 5300px;
+    width: 4200px;
+    height: 4200px;
     inset: 0;
     z-index: 20;
     pointer-events: none;
@@ -103,7 +103,7 @@
 }
 
 .button p.hover-active {
-    letter-spacing: 0.3em;
+    letter-spacing: 0.2em;
     transition: 0.4s ease;
 }
 
@@ -117,7 +117,7 @@
 .svg-circle {
     cx: 50%;
     cy: 50%;
-    r: 290px;
+    r: 220px;
     stroke: white;
     stroke-width: 5;
     fill: transparent;
@@ -127,8 +127,8 @@
 }
 
 .svg-circle.hover-active {
-    r: 295px;
-    stroke-width: 7;
+    r: 230px;
+    stroke-width: 10;
 
 }
 
@@ -146,7 +146,7 @@
     transform: translate(-50%, -50%);
     color: #fff;
     font-family: "Seven Points", monospace;
-    font-size: 4em;
+    font-size: 3em;
     letter-spacing: 0.1em;
 }
 
@@ -169,12 +169,11 @@
 /* Circular Map Widget Container */
 #map-circle-container {
     position: relative;
-    /* top: auto; */
-    /* left: 0%; */
+    top: auto;
+    left: 3.7vw;
     right: 0%;
-    /* transform: none; */
-    width: 100%;
-    height: 500px;
+    width: 500px;
+    height: 350px;
     border-radius: 50%;
     overflow: hidden;
     box-shadow: 0 20px 30px rgba(0, 0, 0, 0.6);

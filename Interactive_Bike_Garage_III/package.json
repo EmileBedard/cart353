@@ -1,5 +1,19 @@
 {
   "dependencies": {
     "three": "^0.182.0"
-  }
+  },
+  "devDependencies": {
+    "browser-sync": "^3.0.4"
+  },
+  "name": "interactive_bike_garage_iii",
+  "version": "1.0.0",
+  "description": "Émile Bédard. CART 353. Fall 2026",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
 }

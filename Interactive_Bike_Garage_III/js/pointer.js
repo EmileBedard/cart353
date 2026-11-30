@@ -2,8 +2,11 @@ let currentTargetElement = null;
 let hoverTimer = null;
 let animationFrameId = null;
 const hoverDuration = 2300; //in milliseconds // set back to 2300 after prototyping
-const imuWebSocketUrl = 'ws://192.168.4.1:81';
-const imuYawRangeDegrees = 45;
+
+//web socket and IMU setup
+const imuWebSocketUrl = 'ws://192.168.4.1:81'; //web adress
+const imuYawRangeDegrees = 45; //degrees of freedom for IMU
+//variables for connection
 let imuSocket = null;
 let imuConnected = false;
 let imuLastMessageAt = 0;
@@ -51,34 +54,44 @@ let start = null;
 
 document.addEventListener('DOMContentLoaded', () => {
 
+    //if index page
     const isIndexPage = window.location.pathname.includes('index.html');
     if (isIndexPage) {
+
+        //create custom cursor
         const customCursor = document.createElement("div");
         customCursor.id = "custom-cursor";
         document.body.appendChild(customCursor);
-        updateCursorPosition(600);
+        updateCursorPosition(1920 / 2);
     }
 
+    //is id page
     const isIDPage = window.location.pathname.includes('bike_id.html');
     if (isIDPage) {
         initializeBikeQuestions();
     }
 
+    //is maintenance page
     const isMaintenancePage = window.location.pathname.includes('maintenance.html');
     if (isMaintenancePage) {
+
+        //create custom cursor
         const customCursor = document.createElement("div");
         customCursor.id = "custom-cursor";
         document.body.appendChild(customCursor);
-        updateCursorPosition(600);
+        updateCursorPosition(1920 / 2);
     }
 
     connectToImu(isIDPage);
 
     document.addEventListener('mousemove', (event) => {
+        //check for imu data streams
         if (imuConnected && Date.now() - imuLastMessageAt < 1000) return;
 
+        //handles movement for the other 2 pages
         updateCursorPosition(event.clientX);
 
+        //handles movement for bike id
         if (isIDPage) {
             handleBikeCursorMove(event.clientX);
         }
@@ -86,6 +99,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 });
 
+// connectToImu allows communication between the IMU websocket and the internal update cursor position function
+// Attribution: This function logic was initially created with GENAI before modification by me.
 function connectToImu(isIDPage) {
     const socket = new WebSocket(imuWebSocketUrl);
     imuSocket = socket;
@@ -109,19 +124,19 @@ function connectToImu(isIDPage) {
         }
 
         let relativeYaw = ((yawDegrees - imuNeutralYaw + 540) % 360) - 180;
-        relativeYaw = -relativeYaw; //flips the orientation
-        console.log(relativeYaw)
+
+
         if (Math.abs(relativeYaw) < 0.6) relativeYaw = 0;
         smoothedImuYaw += (relativeYaw - smoothedImuYaw) * 0.2;
 
+        //maps the yaw freedom to -45 to 45
         const normalizedYaw = Math.max(
             -imuYawRangeDegrees,
-            Math.min(imuYawRangeDegrees, smoothedImuYaw)
+            Math.min(imuYawRangeDegrees, -smoothedImuYaw) //flips orientation here with the minus charachter
         );
         const xPos = window.innerWidth * (0.5 + normalizedYaw / (2 * imuYawRangeDegrees));
 
         updateCursorPosition(xPos);
-        console.log(xPos);
         if (isIDPage) {
             handleBikeCursorMove(xPos);
         }
@@ -143,6 +158,7 @@ function connectToImu(isIDPage) {
     });
 }
 
+//this
 function updateCursorPosition(xPos) {
 
     //index page cursor logic
@@ -209,6 +225,7 @@ function updateCursorPosition(xPos) {
 
 }
 
+// this function handles the animations of morph targets in three js and the dwell selction and timers of different html elements
 function handleHoverLogic(newTarget) {
     //animation logics to be triggered for the three.js scene
     //index animations
@@ -391,6 +408,8 @@ function saveBikeAnswer(question) {
 
 }
 
+//this function rewrites the innercontent of the html label before printing it.
+// Attribution: This function logic was initially created with GENAI before modification by me and Philippe Beauchemin. Check readme for further attribution details
 function printBikeLabel() {
 
     document.getElementById("label-name").textContent = bikeAnswers[0];
@@ -403,6 +422,7 @@ function printBikeLabel() {
     window.print();
 }
 
+// this function triggers the click on the "clickable" elements
 function triggerDwellClick(element) {
 
     //checks if it is the same target before proceeding
@@ -497,6 +517,7 @@ function triggerDwellClick(element) {
 
 }
 
+// used to reset animation frame timers
 function resetHoverTimer() {
     if (hoverTimer !== null) {
         clearTimeout(hoverTimer);

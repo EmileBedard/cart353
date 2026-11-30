@@ -1,19 +1,19 @@
-// Basic demo for readings from Adafruit BNO08x
+// Basic demo for readings from Adafruit BNO08x. adapted with GENAI
 #include <Adafruit_BNO08x.h>
 #include <WiFi.h>
 #include <WebSocketsServer.h>
 
-#define BNO08X_RESET -1
+#define BNO08X_RESET -1 //sets rst pin to low
 
-const char *AP_SSID = "BikeGarageIMU";
-const char *AP_PASSWORD = "BikeGarage353";
+const char *AP_SSID = "BikeGarageIMU";    //wifi name
+const char *AP_PASSWORD = "BikeGarage353";  //wifi password
 
 WebSocketsServer webSocket(81);
 Adafruit_BNO08x bno08x(BNO08X_RESET);
 sh2_SensorValue_t sensorValue;
 
 void setup(void) {
-  Serial.begin(115200);
+  Serial.begin(115200); //baud rate
   while (!Serial) delay(10);     // will pause Zero, Leonardo, etc until serial console opens
 
   Serial.println("Starting BNO08x cursor controller");
