@@ -117,7 +117,7 @@
 .svg-circle {
     cx: 50%;
     cy: 50%;
-    r: 220px;
+    r: 240px;
     stroke: white;
     stroke-width: 5;
     fill: transparent;
@@ -127,14 +127,14 @@
 }
 
 .svg-circle.hover-active {
-    r: 230px;
+    r: 250px;
     stroke-width: 10;
 
 }
 
 #menu-button .svg-circle,
 #return-button .svg-circle {
-    r: 220px;
+    r: 190px;
 }
 
 
@@ -156,12 +156,12 @@
     position: fixed;
     top: 50%;
     left: 50%;
-    width: 10px;
-    height: 10px;
-    background-color: black;
+    width: 14px;
+    height: 14px;
+    background-color: white;
     border-radius: 50%;
     pointer-events: none;
-    z-index: 15;
+    z-index: 25;
     transform: translate(-50%, -50%);
 }
 
@@ -330,7 +330,7 @@ body {
     inset: 0;
     display: grid;
     box-sizing: border-box;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 60%) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 56%) minmax(0, 1fr);
     gap: clamp(8px, 2%, 24px);
     padding: 8px;
     align-items: center;
@@ -361,6 +361,10 @@ body {
     width: 100%;
     height: auto;
 
+}
+
+#bike-label {
+    display: none;
 }
 
 @media print {

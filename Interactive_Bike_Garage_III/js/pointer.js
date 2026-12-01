@@ -1,7 +1,7 @@
 let currentTargetElement = null;
 let hoverTimer = null;
 let animationFrameId = null;
-const hoverDuration = 2300; //in milliseconds // set back to 2300 after prototyping
+const hoverDuration = 3500; //in milliseconds // set back to 2300 after prototyping
 
 //web socket and IMU setup
 const imuWebSocketUrl = 'ws://192.168.4.1:81'; //web adress
@@ -166,8 +166,8 @@ function updateCursorPosition(xPos) {
     const isMaintenancepage = window.location.pathname.includes('maintenance.html');
 
     if (isIndexpage) {
-        const minX = 690;
-        const maxX = window.innerWidth - 690;
+        const minX = 540;
+        const maxX = window.innerWidth - 540;
         //clampedX outputs the position of the cursor limited to minX and maxX. Math.min outputs the min from the sequence and Math.max does similarly with maximum value
         const clampedX = Math.max(minX, Math.min(maxX, xPos));
         const fixedY = window.innerHeight / 2;
@@ -330,7 +330,8 @@ function updateBikeSlider(x) {
 function handleBikeCursorMove(x) {
     updateBikeSlider(x);
 
-    if (lastX !== null && Math.abs(x - lastX) < 2) return;
+    //make the integer value greater here to reduce sensibility
+    if (lastX !== null && Math.abs(x - lastX) < 25) return;
     lastX = x;
 
     clearTimeout(idleTimer);
