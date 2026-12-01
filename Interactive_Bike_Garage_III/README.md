@@ -7,7 +7,32 @@
 
 This experience is made to be witnessed in person. to see a demo web version of the projected component, click on this link!: [Interactive Bike Garage III](https://emilebedard.github.io/cart263/Projects/project2/interactive_bike_garage_ii/)
 
-## IMU cursor control
+**Interactive Bike Garage is made for cycling enthusiasts to register bike parts, maintain their vehicles and enjoy their passion of cycling. It serves as a comprehensive inventory for bike parts and a record for both daily upkeep and professional shop visits.**
+
+**Version III implements a brand new interactive experience with your real bicycle and analogous interactions with handlebar control and label printing!**
+
+---
+## Instructions
+
+To experience Interactive Bike Garage III, users are invited to come with their own bicycle to register their bike parts and learn more about their vehicle maintenance!
+
+> 1- Bring you bike and attach the provided "light" sensor to your handlebar
+> 2- Navigate the experience by tilting your handlebar left to right
+> 3- After going through the bike id process, attach the printed thermal label to your bicycle for your next visit to a bike shop near you!
+
+---
+## Process and implemented tools
+
+Interactive Bike Garage III runs locally and offline on a self hosted Node.js server displayed in a browser window, projected onto the wall. It receives yaw input from the "light" sensor attached to the user's bike. This sensor consists of an ESP-WROOM-32 running the GENAI adapted code from Adafruit industries for assimilation of the BNO08X IMU that register tilt data. This data is streamed over wifi connectivity to the computer over websockets. 
+> Check code for websocket connectivity, SSID and Password
+The whole experience is visualized with three.js served locally and with a maplibre map styled with leaflet and a greybeard style json. The map displays a locally hosted pmtile file of the montreal region and can be adjusted to ant locations in the city. The shops latitudes and longitudes are from Google Maps.
+
+---
+## Image of the Experience:
+
+![ScreenShot](assets/demo-screenshot-ibgiii.png)
+
+## Process and implemented tools
 
 The ESP32 sketch at `ino/rotation_vector/rotation_vector.ino` reads the BNO08x over I²C, creates a Wi-Fi access point named `BikeGarageIMU`, and broadcasts yaw in degrees over WebSocket at `ws://192.168.4.1:81`.
 
