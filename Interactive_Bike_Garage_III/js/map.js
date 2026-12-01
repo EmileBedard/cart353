@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => { //only initialize after DO
     let rotationAngle = 0;
     let isRotating = true;
 
-
+    // when map loads, insert the shops locations and associated data
     map.on('load', () => {
 
         fetch('js/shops.geojson')
@@ -61,6 +61,7 @@ document.addEventListener('DOMContentLoaded', () => { //only initialize after DO
 
                     const properties = feature.properties || {};
 
+                    //insert name for each popup
                     let name = "";
                     if (lang !== "english") {
                         name = properties.fr_name;
@@ -101,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => { //only initialize after DO
     });
 
 
-    //Smooth slow-rotation
+    //Smooth slow-rotation of the map
     function rotateMap() {
         if (isRotating) {
             rotationAngle = (rotationAngle + 0.05) % 360;

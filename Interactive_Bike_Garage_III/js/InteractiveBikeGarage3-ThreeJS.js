@@ -4,9 +4,6 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-
-
 
 // setup ----
 //// gltf loader ----
@@ -42,13 +39,13 @@ const renderer = new THREE.WebGLRenderer({
     antialias: true,
 })
 renderer.setSize(sizes.width, sizes.height);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // Good for sharp text/edges
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.6;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 
-//// effects composer ----
+// //// effects composer ----
 const composer = new EffectComposer(renderer);
 const renderPass = new RenderPass(scene, camera);
 composer.addPass(renderPass);
@@ -110,8 +107,6 @@ function addAndRun(loadedObjsArray, animations) {
 
             }
         });
-
-
         scene.add(workbenchScene);
     }
 
@@ -252,6 +247,7 @@ function addAndRun(loadedObjsArray, animations) {
     let elapsedTime = 0;
     window.requestAnimationFrame(animate);
 
+    //used to animate the different elements
     function animate(timer) {
 
         //calculate the difference since last frame

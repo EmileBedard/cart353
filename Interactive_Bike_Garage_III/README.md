@@ -5,6 +5,8 @@
 
 ---
 
+This experience is made to be witnessed in person. to see a demo web version of the projected component, click on this link!: [Interactive Bike Garage III](https://emilebedard.github.io/cart263/Projects/project2/interactive_bike_garage_ii/)
+
 ## IMU cursor control
 
 The ESP32 sketch at `ino/rotation_vector/rotation_vector.ino` reads the BNO08x over I²C, creates a Wi-Fi access point named `BikeGarageIMU`, and broadcasts yaw in degrees over WebSocket at `ws://192.168.4.1:81`.

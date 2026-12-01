@@ -1,11 +1,13 @@
+// target animations variables
 let currentTargetElement = null;
 let hoverTimer = null;
 let animationFrameId = null;
-const hoverDuration = 3500; //in milliseconds // set back to 2300 after prototyping
+const hoverDuration = 3000; //in milliseconds // current ideal timing 3000
 
 //web socket and IMU setup
 const imuWebSocketUrl = 'ws://192.168.4.1:81'; //web adress
 const imuYawRangeDegrees = 45; //degrees of freedom for IMU
+
 //variables for connection
 let imuSocket = null;
 let imuConnected = false;
@@ -13,7 +15,20 @@ let imuLastMessageAt = 0;
 let imuNeutralYaw = null;
 let smoothedImuYaw = 0;
 
+//dwell timer variables
+const idleDelay = 500; // wait this long after movement before starting dwell
+let bikeQuestions = [];
+let questionIndex = 0;
+let idleTimer = null;
+let dwellFrame = null;
+let dwellStartedAt = null;
+let lastX = null;
+
+// start is used for animations
+let start = null;
+
 // handles mapping of names and values fo each question
+const startID = ['Tilt right to start', 'Tilt right to start', 'START'];
 const bikeNames = ['Raleigh GP', 'Trek Domane', 'X-LAB RS7', 'Canyon Aeroad', 'Van-Rysel CFR', 'Marinoni Piuma', 'Pinarello Dogma', 'Specialized SL7', 'Argon18 Krypton', 'Opus Vivace F1', 'Cervelo R5'];
 const groupsets = {
     1: 'SRAM',
@@ -24,33 +39,6 @@ const bikeSpeeds = ['Single Speed', '3 speeds', '6 speeds', '7 speeds', '8 speed
 
 const bikeAnswers = [];
 
-function getAnswer(questionIndex, slider) {
-    const value = Number(slider.value);
-
-    if (questionIndex === 0) return bikeNames[value - 1];
-    if (questionIndex === 1) return bikeSpeeds[value - 1];
-    if (questionIndex === 2) return groupsets[value];
-
-    return value;
-}
-
-function updateAnswerDisplay(question, questionIndex, slider) {
-    const output = question.querySelector('.value p');
-    if (output) {
-        output.textContent = String(getAnswer(questionIndex, slider));
-    }
-};
-
-const idleDelay = 250; // wait this long after movement before starting dwell
-let bikeQuestions = [];
-let questionIndex = 0;
-let idleTimer = null;
-let dwellFrame = null;
-let dwellStartedAt = null;
-let lastX = null;
-
-// start is used for animations
-let start = null;
 
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -158,7 +146,7 @@ function connectToImu(isIDPage) {
     });
 }
 
-//this
+//this function updates the cursor position
 function updateCursorPosition(xPos) {
 
     //index page cursor logic
@@ -219,10 +207,6 @@ function updateCursorPosition(xPos) {
 
         }
     }
-
-
-
-
 }
 
 // this function handles the animations of morph targets in three js and the dwell selction and timers of different html elements
@@ -302,6 +286,7 @@ function animateProgress(target, timestamp) {
     }
 }
 
+// used to start the bike question process
 function initializeBikeQuestions() {
     bikeQuestions = [...document.querySelectorAll('.question')];
     bikeQuestions.forEach((question, index) => {
@@ -309,6 +294,7 @@ function initializeBikeQuestions() {
     });
 }
 
+// updates the position and value of the bike slider in bike id
 function updateBikeSlider(x) {
     const question = bikeQuestions[questionIndex];
     const valueText = question?.querySelector('.value')
@@ -324,9 +310,9 @@ function updateBikeSlider(x) {
     let valueTextPos = reMap(fraction, 0, 1, 0, 100);
     valueText.style.left = `${valueTextPos}%`;
     updateAnswerDisplay(question, questionIndex, slider);
-
 }
 
+// convert the x position of the user to the bike id questionnaire
 function handleBikeCursorMove(x) {
     updateBikeSlider(x);
 
@@ -339,6 +325,10 @@ function handleBikeCursorMove(x) {
     dwellStartedAt = null;
 
     const question = bikeQuestions[questionIndex];
+
+    //check for cursor on right side to start the question process
+    if (questionIndex === 0 && x < window.innerWidth * 0.75) return;
+
     const progressBar = question?.querySelector('.progressBar');
     if (!question || !progressBar) return; //making sure we have these elements before going further
 
@@ -362,6 +352,27 @@ function handleBikeCursorMove(x) {
     }, idleDelay);
 }
 
+//handles answer registration for label
+function getAnswer(questionIndex, slider) {
+    const value = Number(slider.value);
+
+    if (questionIndex === 0) return startID[value - 1];
+    if (questionIndex === 1) return bikeNames[value - 1];
+    if (questionIndex === 2) return bikeSpeeds[value - 1];
+    if (questionIndex === 3) return groupsets[value];
+
+    return value;
+}
+
+//updates the p tag under the slider for bike id
+function updateAnswerDisplay(question, questionIndex, slider) {
+    const output = question.querySelector('.value p');
+    if (output) {
+        output.textContent = String(getAnswer(questionIndex, slider));
+    }
+};
+
+// cancels the progress dwell on clickable elements
 function cancelBikeDwell() {
     if (idleTimer !== null) {
         clearTimeout(idleTimer);
@@ -380,6 +391,7 @@ function cancelBikeDwell() {
     if (progressBar) progressBar.style.width = '0%';
 }
 
+//used to store the recorded values in the right variables
 function saveBikeAnswer(question) {
 
     const slider = question.querySelector('.slider');
@@ -413,12 +425,12 @@ function saveBikeAnswer(question) {
 // Attribution: This function logic was initially created with GENAI before modification by me and Philippe Beauchemin. Check readme for further attribution details
 function printBikeLabel() {
 
-    document.getElementById("label-name").textContent = bikeAnswers[0];
-    document.getElementById("label-speeds").textContent = bikeAnswers[1];
-    document.getElementById("label-groupset").textContent = bikeAnswers[2];
+    document.getElementById("label-name").textContent = bikeAnswers[1];
+    document.getElementById("label-speeds").textContent = bikeAnswers[2];
+    document.getElementById("label-groupset").textContent = bikeAnswers[3];
 
-    document.getElementById("barcode-name").textContent = bikeAnswers[0];
-    document.getElementById("sentence-speed-groupset").textContent = `${bikeAnswers[1]},${bikeAnswers[2]} group`;
+    document.getElementById("barcode-name").textContent = bikeAnswers[1];
+    document.getElementById("sentence-speed-groupset").textContent = `${bikeAnswers[2]},${bikeAnswers[3]} group`;
 
     window.print();
 }
@@ -508,7 +520,15 @@ function triggerDwellClick(element) {
                 }));
             }
             if (element.closest("#return-button")) {
-                link?.click()
+                document.querySelector(".fixed-spotLight").classList.remove("fixed-spotLight-dimmed");
+                document.querySelector(".maintenance-imgs-zone").style.pointerEvents = "none";
+                document.getElementById("menu-button").style.visibility = "hidden";
+                document.getElementById("return-button").style.visibility = "hidden";
+                document.querySelectorAll(".maintenance-artwork").forEach(artwork => {
+                    artwork.style.display = "none";
+                });
+
+                document.querySelector(".maintenance-main-zone").style.display = "grid";
             }
         }
     }
@@ -543,7 +563,6 @@ function resetHoverTimer() {
 // Source for reMap function - https://stackoverflow.com/a/23202637
 // Posted by August Miller, modified by community. See post 'Timeline' for change history
 // Retrieved 2026-11-11, License - CC BY-SA 4.0
-
 function reMap(number, inMin, inMax, outMin, outMax) {
     return (number - inMin) * (outMax - outMin) / (inMax - inMin) + outMin;
 }

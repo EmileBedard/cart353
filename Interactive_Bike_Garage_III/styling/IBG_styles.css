@@ -1,3 +1,4 @@
+/* |||||||||||||||||||||||||||||| FONTS ||||||||||||||||||||||||||| */
 /* Seven Points font */
 @font-face {
     font-family: 'Seven Points';
@@ -24,7 +25,22 @@
     font-display: swap;
 }
 
-/* spot light overlays for the 3 pages */
+/* |||||||||||||||||||||||||||||| THREE JS ||||||||||||||||||||||||||| */
+
+/* for three.js */
+#canvas-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+
+    /* needs to be positive for it to be controllable by the prototyping 3d perspective camera in three.js */
+    z-index: 0;
+}
+
+/* |||||||||||||||||||||||||||||| SPOTLIGHTS ||||||||||||||||||||||||||| */
+
 .spotLight {
     position: fixed;
     width: 4200px;
@@ -54,26 +70,13 @@
     mask-image: radial-gradient(transparent 5%, black 40%);
 }
 
+/* |||||||||||||||||||||||||||||| INDEX ||||||||||||||||||||||||||| */
 
-
-
-/* Main zone for index.html. 2 buttons and map in the center */
 .main-zone {
     min-height: 100vh;
     box-sizing: border-box;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, min(650px, 52vw)) minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(8px, 2vw, 24px);
-    padding: 8px;
-}
-
-/* Main zone for maintenance.html. 3 buttons*/
-.maintenance-main-zone {
-    min-height: 100vh;
-    box-sizing: border-box;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
     gap: clamp(8px, 2vw, 24px);
     padding: 8px;
@@ -187,18 +190,6 @@
     height: 100%;
 }
 
-/* for three.js */
-#canvas-container {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-
-    /* needs to be positive for it to be controllable by the prototyping 3d perspective camera in three.js */
-    z-index: 0;
-}
-
 /* styling for the map's popups */
 
 .shop-popup .maplibregl-popup-content {
@@ -251,7 +242,7 @@ body {
     z-index: 2;
 }
 
-/* Styling for Bike Id questions and slider inputs */
+/* |||||||||||||||||||||||||||||| BIKE ID ||||||||||||||||||||||||||| */
 
 .question {
     position: absolute;
@@ -323,7 +314,19 @@ body {
     font-size: 35px;
 }
 
-/* Maintenance page styling */
+/* |||||||||||||||||||||||||||||| MAINTENANCE ||||||||||||||||||||||||||| */
+
+/* Main zone for maintenance.html. 3 buttons*/
+.maintenance-main-zone {
+    min-height: 100vh;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(8px, 2vw, 24px);
+    padding: 8px;
+}
+
 .maintenance-imgs-zone {
     z-index: 21;
     position: fixed;
@@ -362,6 +365,8 @@ body {
     height: auto;
 
 }
+
+/* |||||||||||||||||||||||||||||| PRINTED BIKE LABEL ||||||||||||||||||||||||||| */
 
 #bike-label {
     display: none;
