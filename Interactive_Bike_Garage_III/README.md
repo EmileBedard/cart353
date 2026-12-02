@@ -27,10 +27,26 @@ Interactive Bike Garage III runs locally and offline on a self hosted Node.js se
 
 The whole experience is visualized with three.js served locally and with a maplibre map styled with leaflet and a greybeard style json. The map displays a locally hosted pmtile file of the montreal region and can be adjusted to ant locations in the city. The shops latitudes and longitudes are from Google Maps.
 
+The esp32 casing and composite wood tower are my own design and conception. I worked in fusion360 to 3d model the case and tower and 3d printed the case to receive the soldered IMU chip and esp32 microcontroller.
+
+## Relationship to 353 course content
+
+The main aspect I tackled is tangible interface and electronics. By attaching the sensor, the bike itself becomes an alternative controller and the only way to reach into the virtual world of the bike garage. Bu utilizing projection mapping, the light from the bike becomes a doorway to literacy, offering the user an alternative way to perceive bike mechanics.
+
+Emergence was approached in the Bike ID portion. Users choose themselves their bike name, bike speed and groupset brand, this combination then becomes tangible through the directly printed thermal label. Knowing that many combinations are possible for the final label, every user becomes their own bike mechanic for a moment, responding to simple yet important mechanical prompts and proving they can indeed be their own solution to their problems.
+
 
 ## Image of the Experience:
 
-![ScreenShot](assets/demo-screenshot-ibgiii.png)
+Main page screenshot | Installation | Printed thermal label after Bike ID
+:-------------------------:|:-------------------------:|:-------------------------:
+<img src="assets/demo-screenshot-ibgiii.png" width="600" height="auto"> | <img src="assets/ibgiii-insitu.jpg" width="600" height="auto"> | <img src="assets/ibgiii-label.jpg" width="600" height="auto">
+
+
+## Documentation Video
+
+**Click on this link to see the installation in action !** <br>
+[Interactive Bike Garage III Documentation Video](https://youtu.be/69wZuo9jSkA)
 
 
 ## Attributions
